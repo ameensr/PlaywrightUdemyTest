@@ -53,7 +53,7 @@ test ('Browser Context Playwright test' , async ({browser})=>
 }
 );
 
-test.only ('UI Controls test' , async ({page})=>
+test ('UI Controls test' , async ({page})=>
 {
  
     await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
@@ -61,6 +61,7 @@ test.only ('UI Controls test' , async ({page})=>
     const passWord = page.locator("#password");
     const signIn = page.locator("#signInBtn");
     const dropDown = page.locator("select.form-control ");
+    const documentLink = page.locator("[href*=documents-request]");
 
     await dropDown.selectOption("consult");
     //await page.pause();
@@ -77,13 +78,59 @@ test.only ('UI Controls test' , async ({page})=>
     // await page.locator("#terms").uncheck();    //to uncheck
 
     await expect(page.locator("#terms").last()).toBeChecked();
-    
 
+    await page.locator("#terms").uncheck();
+   expect (await page.locator("#terms").isChecked()).toBeFalsy();
 
+   await expect (documentLink).toHaveAttribute("class" , "blinkingText");
 
     //await page.pause();
 
-
-
 }
 );
+
+test.only ('Child windows handling', async ({browser})=>
+
+    {
+         const context = await browser.newContext();
+         const page = await context.newPage();
+
+         await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
+         const documentLink = page.locator("[href*=documents-request]");
+         const userName = page.locator("#username");
+         
+
+         const [newPage] = await Promise.all(
+         [
+            context.waitForEvent('page'), //listen for any new pages to open // pending, rejected,fulfilled
+         
+            documentLink.click() // new page open
+        ]
+         )
+
+        const text = await  newPage.locator(".red").textContent();
+        const arrayText = text.split("@");
+        const domain = arrayText[1].split(" ")[0];
+
+         console.log(domain);
+
+         await page.locator("#username").type(domain);
+         await page.pause();
+         console.log (await page.locator("#username").textContent());
+
+
+
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+)
